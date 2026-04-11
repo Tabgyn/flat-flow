@@ -1,0 +1,8 @@
+is_global = true
+build_property.RootNamespace = FlatFlow
+build_property.ProjectDir = C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.CsWinRTUseWindowsUIXamlProjections = false
+build_property.EffectiveAnalysisLevelStyle = 
+build_property.EnableCodeStyleSeverity = 

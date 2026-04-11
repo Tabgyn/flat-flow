@@ -1,0 +1,10 @@
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\bin\Debug\netstandard2.1\FlatFlow.deps.json
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\bin\Debug\netstandard2.1\FlatFlow.dll
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\bin\Debug\netstandard2.1\FlatFlow.pdb
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.csproj.AssemblyReference.cache
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.AssemblyInfoInputs.cache
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.AssemblyInfo.cs
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.csproj.CoreCompileInputs.cache
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.dll
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow\obj\Debug\netstandard2.1\FlatFlow.pdb

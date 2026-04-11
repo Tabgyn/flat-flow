@@ -1,0 +1,9 @@
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\bin\Debug\netstandard2.1\FlatFlow.Attributes.deps.json
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\bin\Debug\netstandard2.1\FlatFlow.Attributes.dll
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\bin\Debug\netstandard2.1\FlatFlow.Attributes.pdb
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.AssemblyInfoInputs.cache
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.AssemblyInfo.cs
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.csproj.CoreCompileInputs.cache
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.dll
+C:\Users\Tiago\source\repos\flat-flow\.worktrees\task-1-scaffold\src\FlatFlow.Attributes\obj\Debug\netstandard2.1\FlatFlow.Attributes.pdb

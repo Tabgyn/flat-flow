@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FlatFlow.Attributes/FlatFlow.Attributes.csproj" />
+    <Project Path="src/FlatFlow/FlatFlow.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlatFlow.Tests/FlatFlow.Tests.csproj" />
+  </Folder>
+</Solution>
