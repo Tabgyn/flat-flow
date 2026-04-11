@@ -104,7 +104,7 @@ public sealed class DelimitedTokenizer
             if (writePos > 0)
                 Array.Copy(unescapedBuf, ownedBuf, writePos);
 
-            return new RawRecord(ownedBuf.AsSpan(), ownedIndex, fieldCount);
+            return new RawRecord(ownedBuf, ownedIndex, fieldCount);
         }
         finally
         {
