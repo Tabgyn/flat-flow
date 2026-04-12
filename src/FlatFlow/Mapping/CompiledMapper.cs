@@ -29,6 +29,13 @@ internal sealed class CompiledMapper<T>
         {
             ReadOnlySpan<char> span = record.GetField(entry.SchemaIndex);
             object? value = entry.Converter.Parse(span);
+            if (value is null && entry.Descriptor.FieldType.IsValueType &&
+                Nullable.GetUnderlyingType(entry.Descriptor.FieldType) is null)
+            {
+                throw new FlatFlowException(
+                    $"Converter returned null for non-nullable field '{entry.Descriptor.Name}' " +
+                    $"(type {entry.Descriptor.FieldType.Name}).");
+            }
             entry.Set(instance, value);
         }
         return instance;
