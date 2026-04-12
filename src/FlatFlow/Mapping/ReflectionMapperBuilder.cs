@@ -10,8 +10,6 @@ internal static class ReflectionMapperBuilder
 
     private static CompiledMapper<T> BuildCore<T>(IReadOnlyList<FieldDescriptor> fields)
     {
-        // Bypass cache in tests if needed; for production this is fine because
-        // FlatReader<T> is constructed per-operation and schemas rarely differ per type.
         var factory = CompiledMapper<T>.BuildFactory();
         var props = typeof(T).GetProperties(
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
