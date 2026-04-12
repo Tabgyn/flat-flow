@@ -37,42 +37,44 @@ public sealed class FlatReader<T> : IDisposable where T : new()
     /// </summary>
     public IEnumerable<T> Read()
     {
+        if (_disposed) throw new ObjectDisposedException(nameof(FlatReader<T>));
         foreach (var raw in _raw.Read())
         {
-            T? mapped = TryMap(raw, out var error);
-            if (mapped is not null)
+            if (TryMap(raw, out var mapped, out var error))
             {
                 yield return mapped;
             }
-            else if (error is not null)
+            else
             {
-                var action = _opts.OnError?.Invoke(error) ?? ErrorAction.Throw;
+                var action = _opts.OnError?.Invoke(error!) ?? ErrorAction.Throw;
                 if (action == ErrorAction.Throw)
-                    throw new FlatFlowException(error);
+                    throw new FlatFlowException(error!);
                 if (action == ErrorAction.Collect)
-                    _errors.Add(error);
+                    _errors.Add(error!);
                 // Skip: do nothing
             }
         }
     }
 
-    private T? TryMap(RawRecord record, out FlatFlowError? error)
+    private bool TryMap(RawRecord record, out T result, out FlatFlowError? error)
     {
         error = null;
+        result = default!;
         try
         {
-            return _mapper.Map(record);
+            result = _mapper.Map(record);
+            return true;
         }
         catch (Exception ex)
         {
             error = new FlatFlowError(
-                lineNumber:     0,
-                category:       ErrorCategory.Conversion,
-                message:        ex.Message,
-                rawLine:        string.Empty,
-                recordType:     typeof(T).Name,
+                lineNumber:  0,
+                category:    ErrorCategory.Conversion,
+                message:     ex.Message,
+                rawLine:     string.Empty,
+                recordType:  typeof(T).Name,
                 innerException: ex);
-            return default;
+            return false;
         }
     }
 
