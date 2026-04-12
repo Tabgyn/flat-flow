@@ -6,11 +6,11 @@ internal sealed class CompiledMapper<T>
 {
     internal sealed class FieldEntry
     {
-        public required FieldDescriptor Descriptor { get; init; }
-        public required IFieldConverter Converter { get; init; }
-        public required Action<T, object?> Set { get; init; }
-        public required Func<T, object?> Get { get; init; }
-        public required int SchemaIndex { get; init; }
+        internal required FieldDescriptor Descriptor { get; init; }
+        internal required IFieldConverter Converter { get; init; }
+        internal required Action<T, object?> Set { get; init; }
+        internal required Func<T, object?> Get { get; init; }
+        internal required int SchemaIndex { get; init; }
     }
 
     private readonly Func<T> _factory;
