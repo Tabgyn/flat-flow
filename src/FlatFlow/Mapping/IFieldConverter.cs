@@ -1,6 +1,6 @@
 namespace FlatFlow.Mapping;
 
-public interface IFieldConverter
+internal interface IFieldConverter
 {
     object? Parse(ReadOnlySpan<char> span);
     string Format(object? value);
