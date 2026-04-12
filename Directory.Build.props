@@ -5,6 +5,6 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Authors>FlatFlow Contributors</Authors>
-    <RepositoryUrl>https://github.com/your-org/flat-flow</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Tabgyn/flat-flow</RepositoryUrl>
   </PropertyGroup>
 </Project>
