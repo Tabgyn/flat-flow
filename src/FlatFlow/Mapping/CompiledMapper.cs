@@ -28,6 +28,8 @@ internal sealed class CompiledMapper<T>
         foreach (var entry in _entries)
         {
             ReadOnlySpan<char> span = record.GetField(entry.SchemaIndex);
+            if (entry.Descriptor.Width > 0)
+                span = FixedLengthTokenizer.StripPadding(span, entry.Descriptor.Alignment, entry.Descriptor.PaddingChar);
             object? value = entry.Converter.Parse(span);
             if (value is null && entry.Descriptor.FieldType.IsValueType &&
                 Nullable.GetUnderlyingType(entry.Descriptor.FieldType) is null)

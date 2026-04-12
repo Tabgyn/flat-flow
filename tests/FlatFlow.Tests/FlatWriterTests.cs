@@ -111,6 +111,6 @@ public class FlatWriterTests
 
         Assert.Single(result);
         Assert.Equal(1, result[0].Id);
-        Assert.Equal("Alice", result[0].Name.TrimEnd());
+        Assert.Equal("Alice", result[0].Name);
     }
 }
