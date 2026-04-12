@@ -1,4 +1,5 @@
 .worktrees/
+.claude/settings.*.json
 
 # Build outputs
 bin/
