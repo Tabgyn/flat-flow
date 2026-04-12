@@ -83,4 +83,34 @@ public class FlatWriterTests
         Assert.Equal("Alice", roundTripped[0].Name);
         Assert.Equal(9.99m, roundTripped[0].Amount);
     }
+
+    [Fact]
+    public void RoundTrip_FixedLengthSchema()
+    {
+        var schema = FixedLengthSchema.Define()
+            .AddField<int>("Id",     f => f.Width(5).AlignRight().Pad('0'))
+            .AddField<string>("Name", f => f.Width(10).AlignLeft())
+            .Build();
+
+        var original = new List<Order>
+        {
+            new() { Id = 1, Name = "Alice", Amount = 0 },
+        };
+
+        var stream = new MemoryStream();
+        using (var writer = new FlatWriter<Order>(stream, schema))
+        {
+            writer.Write(original);
+            writer.Flush();
+        }
+
+        var buffer = stream.ToArray();
+        using var readStream = new MemoryStream(buffer);
+        using var reader = new FlatReader<Order>(readStream, schema);
+        var result = reader.Read().ToList();
+
+        Assert.Single(result);
+        Assert.Equal(1, result[0].Id);
+        Assert.Equal("Alice", result[0].Name.TrimEnd());
+    }
 }
