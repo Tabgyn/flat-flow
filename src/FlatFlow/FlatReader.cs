@@ -56,6 +56,46 @@ public sealed class FlatReader<T> : IDisposable where T : new()
         }
     }
 
+    /// <summary>
+    /// Unified per-record result stream — every record is a <see cref="FlatFlowResult{T}"/>.
+    /// Never throws on record-level errors. Schema-level errors still throw before iteration begins.
+    /// Cannot be used together with <see cref="ReaderOptions.OnError"/>.
+    /// </summary>
+    public IEnumerable<FlatFlowResult<T>> ReadResults()
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(FlatReader<T>));
+        if (_opts.OnError is not null)
+            throw new InvalidOperationException(
+                "ReadResults() cannot be used together with ReaderOptions.OnError. " +
+                "The result stream is the error channel — remove OnError from ReaderOptions.");
+
+        foreach (var raw in _raw.Read())
+        {
+            if (TryMap(raw, out var mapped, out var error))
+                yield return FlatFlowResult<T>.Ok(mapped);
+            else
+                yield return FlatFlowResult<T>.Fail(error!);
+        }
+    }
+
+    /// <summary>Async variant of <see cref="ReadResults()"/>.</summary>
+    public async IAsyncEnumerable<FlatFlowResult<T>> ReadResultsAsync(
+        [System.Runtime.CompilerServices.EnumeratorCancellation]
+        System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(FlatReader<T>));
+        if (_opts.OnError is not null)
+            throw new InvalidOperationException(
+                "ReadResultsAsync() cannot be used together with ReaderOptions.OnError.");
+
+        foreach (var result in ReadResults())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return result;
+            await Task.Yield(); // allow cooperative cancellation between records
+        }
+    }
+
     private bool TryMap(RawRecord record, out T result, out FlatFlowError? error)
     {
         error = null;

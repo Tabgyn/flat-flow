@@ -75,4 +75,38 @@ public class FlatReaderTests
         using var reader = new FlatReader<Order>(Csv("bad,Alice,9"), OrderSchema());
         Assert.Throws<FlatFlowException>((Action)(() => reader.Read().ToList()));
     }
+
+    [Fact]
+    public void ReadResults_YieldsSuccessAndError()
+    {
+        using var reader = new FlatReader<Order>(Csv("1,Alice,9.99\nbad,Bob,0"), OrderSchema());
+        var results = reader.ReadResults().ToList();
+        Assert.Equal(2, results.Count);
+        Assert.True(results[0].IsSuccess);
+        Assert.Equal(1, results[0].Value.Id);
+        Assert.False(results[1].IsSuccess);
+        Assert.NotNull(results[1].Error);
+        Assert.Equal(ErrorCategory.Conversion, results[1].Error!.Category);
+    }
+
+    [Fact]
+    public void ReadResults_ThrowsIfOnErrorAlsoSet()
+    {
+        var opts = new ReaderOptions { OnError = _ => ErrorAction.Skip };
+        using var reader = new FlatReader<Order>(Csv("1,Alice,9"), OrderSchema(), opts);
+        var ex = Assert.Throws<InvalidOperationException>(() => reader.ReadResults().ToList());
+        Assert.Contains("OnError", ex.Message);
+    }
+
+    [Fact]
+    public async Task ReadResultsAsync_YieldsSuccessAndError()
+    {
+        using var reader = new FlatReader<Order>(Csv("1,Alice,9.99\nbad,Bob,0"), OrderSchema());
+        var results = new List<FlatFlowResult<Order>>();
+        await foreach (var r in reader.ReadResultsAsync())
+            results.Add(r);
+        Assert.Equal(2, results.Count);
+        Assert.True(results[0].IsSuccess);
+        Assert.False(results[1].IsSuccess);
+    }
 }
