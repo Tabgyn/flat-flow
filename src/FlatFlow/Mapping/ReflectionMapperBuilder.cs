@@ -1,14 +1,7 @@
-using System.Collections.Concurrent;
-
 namespace FlatFlow.Mapping;
 
 internal static class ReflectionMapperBuilder
 {
-    // One cache entry per (T, schema-identity) — keyed by type for now.
-    // Schema changes require a new reader anyway, so type-keyed cache is sufficient
-    // for typical usage patterns.
-    private static readonly ConcurrentDictionary<Type, object> _cache = new();
-
     internal static CompiledMapper<T> Build<T>(DelimitedSchema schema) =>
         BuildCore<T>(schema.Fields);
 
@@ -37,6 +30,11 @@ internal static class ReflectionMapperBuilder
                 throw new FlatFlowException(
                     $"Type '{typeof(T).Name}' has no public property named '{field.Name}'. " +
                     $"Schema field names must match property names (case-insensitive).");
+
+            if (!prop.CanWrite)
+                throw new FlatFlowException(
+                    $"Property '{typeof(T).Name}.{prop.Name}' has no public setter. " +
+                    $"FlatReader<T> requires a settable property for each schema field.");
 
             var converter = ResolveConverter(field);
             entries.Add(new CompiledMapper<T>.FieldEntry
