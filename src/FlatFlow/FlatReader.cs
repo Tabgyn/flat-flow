@@ -96,6 +96,22 @@ public sealed class FlatReader<T> : IDisposable where T : new()
         }
     }
 
+    /// <summary>
+    /// Async variant of <see cref="Read()"/>. Parsing is synchronous; only buffer I/O yields.
+    /// </summary>
+    public async IAsyncEnumerable<T> ReadAsync(
+        [System.Runtime.CompilerServices.EnumeratorCancellation]
+        System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(FlatReader<T>));
+        foreach (var item in Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return item;
+            await Task.Yield();
+        }
+    }
+
     private bool TryMap(RawRecord record, out T result, out FlatFlowError? error)
     {
         error = null;

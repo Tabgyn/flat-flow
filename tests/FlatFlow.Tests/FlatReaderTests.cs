@@ -109,4 +109,16 @@ public class FlatReaderTests
         Assert.True(results[0].IsSuccess);
         Assert.False(results[1].IsSuccess);
     }
+
+    [Fact]
+    public async Task ReadAsync_YieldsTypedRecords()
+    {
+        using var reader = new FlatReader<Order>(Csv("1,Alice,9.99\n2,Bob,19.50"), OrderSchema());
+        var list = new List<Order>();
+        await foreach (var order in reader.ReadAsync())
+            list.Add(order);
+        Assert.Equal(2, list.Count);
+        Assert.Equal(1, list[0].Id);
+        Assert.Equal(2, list[1].Id);
+    }
 }
