@@ -84,8 +84,7 @@ public sealed class HierarchicalFlatReader : IDisposable
                 }
 
                 // Track record count for cardinality validation
-                if (!recordCounts.ContainsKey(node)) recordCounts[node] = 0;
-                recordCounts[node]++;
+                recordCounts[node] = recordCounts.TryGetValue(node, out var c) ? c + 1 : 1;
 
                 break;
             }
@@ -164,10 +163,8 @@ public sealed class HierarchicalFlatReader : IDisposable
 
             if (cardinality.IsRequired && count == 0)
             {
-                // Use the RecordType property directly from RecordLayoutNode<T>
-                var typeName = node.GetType()
-                    .GetProperty("RecordType", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public)
-                    ?.GetValue(node) is Type t ? t.Name : node.GetType().Name;
+                var args = node.GetType().GetGenericArguments();
+                var typeName = args.Length > 0 ? args[0].Name : node.GetType().Name;
 
                 var error = new FlatFlowError(
                     lineNumber: 0,
