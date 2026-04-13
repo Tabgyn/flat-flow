@@ -16,7 +16,7 @@ public sealed class HierarchicalFlatReader : IDisposable
 
     public HierarchicalFlatReader(Stream stream, FileLayoutDefinition layout, LayoutOptions? options = null)
     {
-        _reader  = new StreamReader(stream, leaveOpen: true);
+        _reader  = new StreamReader(stream, leaveOpen: false);
         _layout  = layout;
         _options = options ?? new LayoutOptions();
     }
