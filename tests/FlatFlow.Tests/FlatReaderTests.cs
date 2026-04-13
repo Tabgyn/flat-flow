@@ -121,4 +121,31 @@ public class FlatReaderTests
         Assert.Equal(1, list[0].Id);
         Assert.Equal(2, list[1].Id);
     }
+
+    // A hand-written generated reader (simulates what the source generator emits)
+    private sealed class ManualOrderReader : FlatReaderBase<Order>
+    {
+        public ManualOrderReader(Stream stream, DelimitedSchema schema, ReaderOptions? options = null)
+            : base(stream, schema, options) { }
+
+        protected override Order Map(RawRecord record)
+        {
+            return new Order
+            {
+                Id     = new Int32Converter().Parse(record.GetField(0)),
+                Name   = new StringConverter().Parse(record.GetField(1)),
+                Amount = new DecimalConverter().Parse(record.GetField(2)),
+            };
+        }
+    }
+
+    [Fact]
+    public void FlatReaderBase_GeneratedSubclass_Works()
+    {
+        using var reader = new ManualOrderReader(Csv("1,Alice,9.99"), OrderSchema());
+        var list = reader.Read().ToList();
+        var record = Assert.Single(list);
+        Assert.Equal(1, record.Id);
+        Assert.Equal("Alice", record.Name);
+    }
 }
