@@ -47,4 +47,37 @@ public class AttributeSchemaBuilderTests
             () => AttributeSchemaBuilder.BuildDelimited<string>());
         Assert.Contains("DelimitedRecordAttribute", ex.Message);
     }
+
+    [FixedLengthRecord]
+    private sealed class Transaction
+    {
+        [Field(1, Width = 5, Align = RecordAlignment.Right, Padding = '0')] public int Id { get; set; }
+        [Field(2, Width = 20)] public string Description { get; set; } = "";
+    }
+
+    [Fact]
+    public void BuildFixedLengthSchema_ReadsWidthAndAlignment()
+    {
+        var schema = AttributeSchemaBuilder.BuildFixedLength<Transaction>();
+        Assert.Equal(2, schema.Fields.Count);
+        Assert.Equal(5, schema.Fields[0].Width);
+        Assert.Equal(Alignment.Right, schema.Fields[0].Alignment);
+        Assert.Equal('0', schema.Fields[0].PaddingChar);
+        Assert.Equal(20, schema.Fields[1].Width);
+    }
+
+    [Fact]
+    public void BuildFixedLengthSchema_ThrowsIfWidthMissing()
+    {
+        // A type with [Field] but no Width set (defaults to 0) should throw
+        var ex = Assert.Throws<FlatFlowException>(
+            () => AttributeSchemaBuilder.BuildFixedLength<NoWidthRecord>());
+        Assert.Contains("Width", ex.Message);
+    }
+
+    [FixedLengthRecord]
+    private sealed class NoWidthRecord
+    {
+        [Field(1)] public int Id { get; set; }  // Width defaults to 0 — invalid
+    }
 }
