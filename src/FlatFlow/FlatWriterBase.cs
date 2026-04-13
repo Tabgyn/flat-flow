@@ -20,7 +20,7 @@ public abstract class FlatWriterBase<T> : IDisposable where T : new()
 
     public void Write(IEnumerable<T> items)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         foreach (var item in items)
             _raw.WriteRecord(Unmap(item));
     }
@@ -28,7 +28,7 @@ public abstract class FlatWriterBase<T> : IDisposable where T : new()
     public async Task WriteAsync(IEnumerable<T> items,
         System.Threading.CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         foreach (var item in items)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -39,7 +39,7 @@ public abstract class FlatWriterBase<T> : IDisposable where T : new()
 
     public void Flush()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         _raw.Flush();
     }
 

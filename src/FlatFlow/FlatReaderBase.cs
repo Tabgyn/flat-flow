@@ -31,7 +31,7 @@ public abstract class FlatReaderBase<T> : IDisposable where T : new()
 
     public IEnumerable<T> Read()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         foreach (var raw in _raw.Read())
         {
             T? mapped = TryMap(raw, out var error);
@@ -50,7 +50,7 @@ public abstract class FlatReaderBase<T> : IDisposable where T : new()
 
     public IEnumerable<FlatFlowResult<T>> ReadResults()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         if (_opts.OnError is not null)
             throw new InvalidOperationException(
                 "ReadResults() cannot be used together with ReaderOptions.OnError.");
@@ -67,7 +67,7 @@ public abstract class FlatReaderBase<T> : IDisposable where T : new()
         [System.Runtime.CompilerServices.EnumeratorCancellation]
         System.Threading.CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         foreach (var item in Read())
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -80,7 +80,7 @@ public abstract class FlatReaderBase<T> : IDisposable where T : new()
         [System.Runtime.CompilerServices.EnumeratorCancellation]
         System.Threading.CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(GetType().Name);
         if (_opts.OnError is not null)
             throw new InvalidOperationException(
                 "ReadResults() cannot be used together with ReaderOptions.OnError.");
