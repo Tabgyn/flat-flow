@@ -1,7 +1,5 @@
 namespace FlatFlow.Attributes;
 
-public enum RecordAlignment { Left, Right }
-
 [AttributeUsage(AttributeTargets.Property, Inherited = false)]
 public sealed class FieldAttribute : Attribute
 {
