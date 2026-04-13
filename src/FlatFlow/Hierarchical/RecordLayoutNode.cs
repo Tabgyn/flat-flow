@@ -29,6 +29,33 @@ public sealed class RecordLayoutNode<T> : ILayoutNode where T : new()
     /// <summary>Returns true if <paramref name="line"/> belongs to this record type.</summary>
     public bool Identify(ReadOnlySpan<char> line) => _identifier(line);
 
+    /// <summary>
+    /// Wrapper for <see cref="Identify"/> that accepts a <see cref="string"/>.
+    /// Needed for reflection-based dispatch (Func&lt;ReadOnlySpan&lt;char&gt;, bool&gt; is not
+    /// valid as a generic type argument on netstandard2.1).
+    /// </summary>
+    internal bool IdentifyString(string line) => Identify(line.AsSpan());
+
     /// <summary>Parses a raw record and returns the typed instance.</summary>
     internal T Map(RawRecord record) => _mapper.Map(record);
+
+    /// <summary>
+    /// Tokenizes <paramref name="rawLine"/> using the node's schema and returns the typed instance.
+    /// </summary>
+    internal T MapLine(string rawLine)
+    {
+        RawRecord record;
+        if (_schema is DelimitedSchema ds)
+        {
+            var tokenizer = new DelimitedTokenizer(ds.Delimiter, ds.QuoteChar);
+            record = tokenizer.Tokenize(rawLine.AsSpan());
+        }
+        else
+        {
+            var fs = (FixedLengthSchema)_schema;
+            var tokenizer = new FixedLengthTokenizer(fs);
+            record = tokenizer.Tokenize(rawLine.AsSpan());
+        }
+        return Map(record);
+    }
 }
