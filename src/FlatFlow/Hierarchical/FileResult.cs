@@ -28,10 +28,12 @@ public sealed class FileResult
 
     internal void FinalizeErrors()
     {
-        // Merge group errors into file errors, then sort all by line number
+        // Merge group errors into file errors (deduplicate by reference), then sort by line number
+        var seen = new HashSet<FlatFlowError>(_errors);
         foreach (var g in _groups)
             foreach (var e in g.Errors)
-                _errors.Add(e);
+                if (seen.Add(e))
+                    _errors.Add(e);
         _errors.Sort((a, b) => a.LineNumber.CompareTo(b.LineNumber));
     }
 }

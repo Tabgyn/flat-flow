@@ -5,14 +5,15 @@ public sealed class GroupResult
     private readonly Dictionary<Type, object> _singles = new();
     private readonly Dictionary<Type, object> _many    = new();
 
+    private readonly List<FlatFlowError> _errors = new();
+
     internal GroupResult(int groupIndex)
     {
         GroupIndex = groupIndex;
-        Errors     = new List<FlatFlowError>();
     }
 
     public int GroupIndex { get; }
-    public IReadOnlyList<FlatFlowError> Errors { get; }
+    public IReadOnlyList<FlatFlowError> Errors => _errors;
 
     /// <summary>Returns the single record of type <typeparamref name="T"/>, or null if absent.</summary>
     public T? Get<T>() where T : class =>
@@ -32,6 +33,5 @@ public sealed class GroupResult
         ((List<T>)list).Add(record);
     }
 
-    internal void AddError(FlatFlowError error) =>
-        ((List<FlatFlowError>)Errors).Add(error);
+    internal void AddError(FlatFlowError error) => _errors.Add(error);
 }
