@@ -89,4 +89,46 @@ public class FlatReaderAttributeTests
         // Id=3 in 5 chars left-aligned, Name="Thing" in 10 chars left-aligned
         Assert.Equal("3    Thing     \n", output);
     }
+
+    // A converter that prepends "X-" when formatting and strips it when parsing
+    private sealed class PrefixedStringConverter : ITypeConverter<string>
+    {
+        public string Parse(ReadOnlySpan<char> span) => new string(span).TrimStart('X', '-');
+        public int Format(string value, Span<char> destination)
+        {
+            var result = "X-" + value;
+            result.AsSpan().CopyTo(destination);
+            return result.Length;
+        }
+        public int MaxFormattedLength => 102;
+    }
+
+    [DelimitedRecord(',')]
+    private sealed class TaggedProduct
+    {
+        [Field(1)] public int Id { get; set; }
+        [Field(2), FieldConverter(typeof(PrefixedStringConverter))]
+        public string Code { get; set; } = "";
+    }
+
+    [Fact]
+    public void FlatReader_FieldConverterAttribute_UsedForParsing()
+    {
+        using var reader = new FlatReader<TaggedProduct>(Csv("1,X-ABC"));
+        var list = reader.Read().ToList();
+        Assert.Equal("ABC", list[0].Code); // PrefixedStringConverter strips "X-"
+    }
+
+    [Fact]
+    public void FlatWriter_FieldConverterAttribute_UsedForFormatting()
+    {
+        var stream = new MemoryStream();
+        using var writer = new FlatWriter<TaggedProduct>(stream, new WriterOptions { NewLine = NewLineStyle.Lf });
+        writer.Write(new[] { new TaggedProduct { Id = 1, Code = "ABC" } });
+        writer.Flush();
+
+        stream.Position = 0;
+        string output = new StreamReader(stream).ReadToEnd();
+        Assert.Equal("1,X-ABC\n", output); // PrefixedStringConverter adds "X-"
+    }
 }
