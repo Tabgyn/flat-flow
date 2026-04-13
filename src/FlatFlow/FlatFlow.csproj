@@ -9,4 +9,7 @@
     <PackageReference Include="System.Buffers" />
     <PackageReference Include="System.Memory" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FlatFlow.Attributes\FlatFlow.Attributes.csproj" />
+  </ItemGroup>
 </Project>
