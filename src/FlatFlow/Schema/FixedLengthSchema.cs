@@ -30,6 +30,19 @@ public sealed class FixedLengthSchemaBuilder
         return this;
     }
 
+    /// <summary>Used by <see cref="AttributeSchemaBuilder"/>.</summary>
+    internal FixedLengthSchemaBuilder AddField(
+        Type fieldType, string name, int width, Alignment align, char padding, object? converter)
+    {
+        var opts = new FixedLengthFieldOptions();
+        opts.Width(width);
+        if (align == Alignment.Right) opts.AlignRight(); else opts.AlignLeft();
+        opts.Pad(padding);
+        if (converter is not null) opts.UseConverterUntyped(converter);
+        _drafts.Add(new FieldDescriptorDraft(name, fieldType, IsIgnored: false, opts));
+        return this;
+    }
+
     public FixedLengthSchemaBuilder AddIgnoredField(int width)
     {
         var opts = new FixedLengthFieldOptions();
@@ -91,6 +104,12 @@ public sealed class FixedLengthFieldOptions
     public FixedLengthFieldOptions Pad(char c) { PaddingCharacter = c; return this; }
 
     public FixedLengthFieldOptions UseConverter<T>(ITypeConverter<T> converter)
+    {
+        Converter = converter;
+        return this;
+    }
+
+    internal FixedLengthFieldOptions UseConverterUntyped(object converter)
     {
         Converter = converter;
         return this;

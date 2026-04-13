@@ -82,6 +82,18 @@ public sealed class DelimitedSchemaBuilder
         return this;
     }
 
+    /// <summary>Used by <see cref="AttributeSchemaBuilder"/> — field type resolved at runtime.</summary>
+    internal DelimitedSchemaBuilder AddField(Type fieldType, string name, object? converter)
+    {
+        _fields.Add(new FieldDescriptor(
+            index: _nextIndex++,
+            name: name,
+            fieldType: fieldType,
+            isIgnored: false,
+            converter: converter));
+        return this;
+    }
+
     public DelimitedSchemaBuilder AddIgnoredField()
     {
         _fields.Add(new FieldDescriptor(
