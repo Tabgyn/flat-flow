@@ -13,6 +13,11 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
   <!-- Reference FlatFlow.Attributes sources directly (no runtime dep) -->
   <ItemGroup>
     <ProjectReference Include="..\FlatFlow.Attributes\FlatFlow.Attributes.csproj"
