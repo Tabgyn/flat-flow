@@ -105,4 +105,35 @@ public class HierarchicalFlatReaderTests
         Assert.True(result.HasErrors);
         Assert.Single(result.Errors, e => e.Category == ErrorCategory.UnknownRecord);
     }
+
+    [Fact]
+    public void Read_MissingRequiredRecord_ThrowsSequenceError()
+    {
+        // Layout requires at least one Detail; file has none
+        var content = "H,header\nT,trailer\n";
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout());
+        Action act = () => reader.Read();
+        var ex = Assert.Throws<FlatFlowException>(act);
+        Assert.Contains("Detail", ex.Message);
+    }
+
+    [Fact]
+    public void Read_AuditMode_CollectsSequenceError()
+    {
+        var content = "H,header\nT,trailer\n"; // missing required Detail
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout(), LayoutOptions.AuditMode);
+        var result = reader.Read();
+
+        Assert.True(result.HasErrors);
+        Assert.Single(result.Errors, e => e.Category == ErrorCategory.Sequence);
+    }
+
+    [Fact]
+    public void Read_OptionalRecordAbsent_NoError()
+    {
+        var content = "D,42\n"; // no header or trailer — both optional
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout());
+        var result = reader.Read();
+        Assert.False(result.HasErrors);
+    }
 }

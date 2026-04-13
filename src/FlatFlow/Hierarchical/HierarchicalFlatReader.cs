@@ -23,9 +23,10 @@ public sealed class HierarchicalFlatReader : IDisposable
 
     public FileResult Read()
     {
-        var result     = new FileResult();
-        var flatNodes  = CollectAllRecordNodes(_layout.Nodes);
-        var groupNode  = FindGroupNode(_layout.Nodes);
+        var result       = new FileResult();
+        var flatNodes    = CollectAllRecordNodes(_layout.Nodes);
+        var groupNode    = FindGroupNode(_layout.Nodes);
+        var recordCounts = new Dictionary<object, int>();
 
         GroupResult? currentGroup = null;
         int groupIndex = 0;
@@ -82,6 +83,10 @@ public sealed class HierarchicalFlatReader : IDisposable
                     DispatchToFileResult(node, record, result);
                 }
 
+                // Track record count for cardinality validation
+                if (!recordCounts.ContainsKey(node)) recordCounts[node] = 0;
+                recordCounts[node]++;
+
                 break;
             }
 
@@ -96,6 +101,7 @@ public sealed class HierarchicalFlatReader : IDisposable
             currentGroup = null;
         }
 
+        ValidateCardinality(_layout.Nodes, result, recordCounts);
         result.FinalizeErrors();
         return result;
     }
@@ -139,6 +145,43 @@ public sealed class HierarchicalFlatReader : IDisposable
     // -------------------------------------------------------------------------
     // Error handling
     // -------------------------------------------------------------------------
+
+    private void ValidateCardinality(
+        IReadOnlyList<ILayoutNode> nodes,
+        FileResult result,
+        Dictionary<object, int> counts)
+    {
+        foreach (var node in nodes)
+        {
+            if (node is GroupLayoutNode)
+            {
+                // Skip group-level validation for now (handled per-group)
+                continue;
+            }
+
+            int count = counts.TryGetValue(node, out var c) ? c : 0;
+            var cardinality = node.Cardinality;
+
+            if (cardinality.IsRequired && count == 0)
+            {
+                // Use the RecordType property directly from RecordLayoutNode<T>
+                var typeName = node.GetType()
+                    .GetProperty("RecordType", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public)
+                    ?.GetValue(node) is Type t ? t.Name : node.GetType().Name;
+
+                var error = new FlatFlowError(
+                    lineNumber: 0,
+                    category:   ErrorCategory.Sequence,
+                    message:    $"Record type '{typeName}' is required but was not found in the file.",
+                    rawLine:    string.Empty,
+                    recordType: typeName);
+
+                var action = _options.OnSequenceViolation?.Invoke(error) ?? ErrorAction.Throw;
+                if (action == ErrorAction.Throw) throw new FlatFlowException(error);
+                if (action == ErrorAction.Collect) result.AddError(error);
+            }
+        }
+    }
 
     private void HandleUnknownRecord(string rawLine, long lineNumber, FileResult result)
     {
