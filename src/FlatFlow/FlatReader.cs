@@ -1,3 +1,5 @@
+using System.Reflection;
+using FlatFlow.Attributes;
 using FlatFlow.Mapping;
 
 namespace FlatFlow;
@@ -26,6 +28,37 @@ public sealed class FlatReader<T> : IDisposable where T : new()
         _opts   = options ?? ReaderOptions.Default;
         _raw    = new RawFlatReader(stream, schema, _opts);
         _mapper = ReflectionMapperBuilder.Build<T>(schema);
+    }
+
+    /// <summary>
+    /// Constructs a reader using the schema derived from attributes on <typeparamref name="T"/>.
+    /// <typeparamref name="T"/> must carry <see cref="DelimitedRecordAttribute"/> or
+    /// <see cref="FixedLengthRecordAttribute"/>.
+    /// </summary>
+    public FlatReader(Stream stream, ReaderOptions? options = null)
+    {
+        _opts = options ?? ReaderOptions.Default;
+        var type = typeof(T);
+
+        if (type.GetCustomAttribute<DelimitedRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildDelimited<T>();
+            _raw    = new RawFlatReader(stream, schema, _opts);
+            _mapper = ReflectionMapperBuilder.Build<T>(schema);
+            return;
+        }
+
+        if (type.GetCustomAttribute<FixedLengthRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildFixedLength<T>();
+            _raw    = new RawFlatReader(stream, schema, _opts);
+            _mapper = ReflectionMapperBuilder.Build<T>(schema);
+            return;
+        }
+
+        throw new FlatFlowException(
+            $"Type '{type.Name}' carries neither [DelimitedRecordAttribute] nor [FixedLengthRecordAttribute]. " +
+            $"Annotate the class or pass a schema explicitly.");
     }
 
     /// <summary>Errors collected when <see cref="ReaderOptions.OnError"/> returns Collect.</summary>

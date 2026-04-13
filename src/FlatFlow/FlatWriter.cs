@@ -1,3 +1,5 @@
+using System.Reflection;
+using FlatFlow.Attributes;
 using FlatFlow.Mapping;
 
 namespace FlatFlow;
@@ -22,6 +24,36 @@ public sealed class FlatWriter<T> : IDisposable where T : new()
     {
         _raw    = new RawFlatWriter(stream, schema, options);
         _mapper = ReflectionMapperBuilder.Build<T>(schema);
+    }
+
+    /// <summary>
+    /// Constructs a writer using the schema derived from attributes on <typeparamref name="T"/>.
+    /// <typeparamref name="T"/> must carry <see cref="DelimitedRecordAttribute"/> or
+    /// <see cref="FixedLengthRecordAttribute"/>.
+    /// </summary>
+    public FlatWriter(Stream stream, WriterOptions? options = null)
+    {
+        var type = typeof(T);
+
+        if (type.GetCustomAttribute<DelimitedRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildDelimited<T>();
+            _raw    = new RawFlatWriter(stream, schema, options);
+            _mapper = ReflectionMapperBuilder.Build<T>(schema);
+            return;
+        }
+
+        if (type.GetCustomAttribute<FixedLengthRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildFixedLength<T>();
+            _raw    = new RawFlatWriter(stream, schema, options);
+            _mapper = ReflectionMapperBuilder.Build<T>(schema);
+            return;
+        }
+
+        throw new FlatFlowException(
+            $"Type '{type.Name}' carries neither [DelimitedRecordAttribute] nor [FixedLengthRecordAttribute]. " +
+            $"Annotate the class or pass a schema explicitly.");
     }
 
     /// <summary>Writes all records in <paramref name="items"/>.</summary>
