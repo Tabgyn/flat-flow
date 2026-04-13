@@ -48,4 +48,45 @@ public class FlatReaderAttributeTests
         var ex = Assert.Throws<FlatFlowException>(() => new FlatReader<PlainType>(Csv("hello")));
         Assert.Contains("DelimitedRecordAttribute", ex.Message);
     }
+
+    [Fact]
+    public void FlatWriter_ThrowsIfNoAttributeAndNoSchema()
+    {
+        var stream = new MemoryStream();
+        var ex = Assert.Throws<FlatFlowException>(() => new FlatWriter<PlainType>(stream));
+        Assert.Contains("DelimitedRecordAttribute", ex.Message);
+    }
+
+    [FixedLengthRecord]
+    private sealed class FixedProduct
+    {
+        [Field(1, Width = 5)] public int Id { get; set; }
+        [Field(2, Width = 10)] public string Name { get; set; } = "";
+    }
+
+    [Fact]
+    public void FlatReader_FixedLength_NoSchema_UsesAttributes()
+    {
+        // "    1Widget    " — Id is 5 chars right-padded with spaces, Name is 10 chars
+        var data = "    1Widget    \n    2Gadget    ";
+        using var reader = new FlatReader<FixedProduct>(new MemoryStream(Encoding.UTF8.GetBytes(data)));
+        var list = reader.Read().ToList();
+        Assert.Equal(2, list.Count);
+        Assert.Equal(1, list[0].Id);
+        Assert.Equal("Widget", list[0].Name.Trim());
+    }
+
+    [Fact]
+    public void FlatWriter_FixedLength_NoSchema_UsesAttributes()
+    {
+        var stream = new MemoryStream();
+        using var writer = new FlatWriter<FixedProduct>(stream, new WriterOptions { NewLine = NewLineStyle.Lf });
+        writer.Write(new[] { new FixedProduct { Id = 3, Name = "Thing" } });
+        writer.Flush();
+
+        stream.Position = 0;
+        string output = new StreamReader(stream).ReadToEnd();
+        // Id=3 in 5 chars left-aligned, Name="Thing" in 10 chars left-aligned
+        Assert.Equal("3    Thing     \n", output);
+    }
 }
