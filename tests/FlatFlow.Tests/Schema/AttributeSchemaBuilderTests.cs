@@ -33,7 +33,7 @@ public class AttributeSchemaBuilderTests
     }
 
     [Fact]
-    public void BuildDelimitedSchema_IgnoredPropertyBecomesIgnoredField()
+    public void BuildDelimitedSchema_IgnoredPropertyIsExcludedFromSchema()
     {
         var schema = AttributeSchemaBuilder.BuildDelimited<DelimitedOrder>();
         // FieldIgnored properties are not added to the schema at all

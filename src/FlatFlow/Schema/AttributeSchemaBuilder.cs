@@ -27,7 +27,7 @@ public static class AttributeSchemaBuilder
         {
             o.Delimiter(rec.Delimiter);
             o.Quote(rec.QuoteChar);
-            if (rec.TrimWhitespace == false) o.NoTrimming();
+            if (!rec.TrimWhitespace) o.NoTrimming();
             if (rec.CommentPrefix is not null) o.Comment(rec.CommentPrefix);
             if (hasHeader) o.HasHeader();
         });
@@ -61,7 +61,8 @@ public static class AttributeSchemaBuilder
 
         foreach (var prop in CollectFieldProperties(type))
         {
-            var fieldAttr = prop.GetCustomAttribute<FieldAttribute>()!;
+            var fieldAttr = prop.GetCustomAttribute<FieldAttribute>()
+                ?? throw new FlatFlowException($"Internal error: property '{prop.Name}' reached BuildFixedLength without [FieldAttribute].");
             var convAttr = prop.GetCustomAttribute<FieldConverterAttribute>();
             object? converter = convAttr is not null
                 ? Activator.CreateInstance(convAttr.ConverterType)
@@ -85,12 +86,23 @@ public static class AttributeSchemaBuilder
 
     // Returns properties with [Field] in ascending [Field].Index order.
     // Properties with [FieldIgnored] are excluded entirely.
-    private static IEnumerable<PropertyInfo> CollectFieldProperties(Type type)
+    private static IReadOnlyList<PropertyInfo> CollectFieldProperties(Type type)
     {
-        return type
+        var props = type
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.GetCustomAttribute<FieldIgnoredAttribute>() is null
                      && p.GetCustomAttribute<FieldAttribute>() is not null)
-            .OrderBy(p => p.GetCustomAttribute<FieldAttribute>()!.Index);
+            .OrderBy(p => p.GetCustomAttribute<FieldAttribute>()!.Index)
+            .ToList();
+
+        var duplicates = props.GroupBy(p => p.GetCustomAttribute<FieldAttribute>()!.Index)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+        if (duplicates.Count > 0)
+            throw new FlatFlowException(
+                $"Type '{type.Name}' has duplicate [Field] indices: {string.Join(", ", duplicates)}.");
+
+        return props;
     }
 }
