@@ -79,4 +79,24 @@ public class PipelineFlatReaderTests
         Assert.True(results[1].IsSuccess);
         Assert.Equal(2, results[1].Value.Id);
     }
+
+    [FlatFlow.Attributes.DelimitedRecord(',')]
+    private sealed class Product
+    {
+        [FlatFlow.Attributes.Field(1)] public int Id { get; set; }
+        [FlatFlow.Attributes.Field(2)] public string Name { get; set; } = "";
+    }
+
+    [Fact]
+    public async Task ReadAsync_AttributeBased_Works()
+    {
+        var pipe = PipeReader.Create(new MemoryStream(Encoding.UTF8.GetBytes("1,Widget\n2,Gadget\n")));
+        using var reader = new PipelineFlatReader<Product>(pipe);
+        var list = new List<Product>();
+        await foreach (var p in reader.ReadAsync())
+            list.Add(p);
+        Assert.Equal(2, list.Count);
+        Assert.Equal(1, list[0].Id);
+        Assert.Equal("Widget", list[0].Name);
+    }
 }

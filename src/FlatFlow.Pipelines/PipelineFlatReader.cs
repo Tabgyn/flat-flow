@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using System.Reflection;
 using System.Text;
 using FlatFlow.Mapping;
 
@@ -39,6 +40,36 @@ public sealed class PipelineFlatReader<T> : IDisposable where T : new()
         _fixedTokenizer = new FixedLengthTokenizer(schema);
         _hasHeader      = false;
         _mapper         = ReflectionMapperBuilder.Build<T>(schema);
+    }
+
+    public PipelineFlatReader(PipeReader pipe, ReaderOptions? options = null)
+    {
+        _pipe     = pipe;
+        _opts     = options ?? ReaderOptions.Default;
+        _encoding = _opts.Encoding;
+        _mapper   = null!;
+
+        var type = typeof(T);
+        if (type.GetCustomAttribute<FlatFlow.Attributes.DelimitedRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildDelimited<T>();
+            _delimitedTokenizer = new DelimitedTokenizer(schema.Delimiter, schema.QuoteChar);
+            _hasHeader          = schema.HasHeader;
+            _commentPrefix      = _opts.CommentPrefix ?? schema.CommentPrefix;
+            _mapper             = ReflectionMapperBuilder.Build<T>(schema);
+        }
+        else if (type.GetCustomAttribute<FlatFlow.Attributes.FixedLengthRecordAttribute>() is not null)
+        {
+            var schema = AttributeSchemaBuilder.BuildFixedLength<T>();
+            _fixedTokenizer = new FixedLengthTokenizer(schema);
+            _mapper         = ReflectionMapperBuilder.Build<T>(schema);
+        }
+        else
+        {
+            throw new FlatFlowException(
+                $"Type '{type.Name}' carries neither [DelimitedRecordAttribute] nor [FixedLengthRecordAttribute]. " +
+                $"Annotate the class or pass a schema explicitly.");
+        }
     }
 
     public IReadOnlyList<FlatFlowError> Errors => _errors;
