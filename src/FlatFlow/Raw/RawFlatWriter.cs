@@ -15,19 +15,19 @@ public sealed class RawFlatWriter : IDisposable
     private readonly IReadOnlyList<FieldDescriptor>? _nonIgnoredFields;
     private bool _disposed;
 
-    public RawFlatWriter(Stream stream, DelimitedSchema schema, WriterOptions? options = null)
+    public RawFlatWriter(Stream stream, DelimitedSchema schema, WriterOptions? options = null, bool leaveOpen = false)
     {
         _opts = options ?? WriterOptions.Default;
         _delimitedSchema = schema;
-        _writer = new StreamWriter(stream, _opts.Encoding, bufferSize: 4096, leaveOpen: false);
+        _writer = new StreamWriter(stream, _opts.Encoding, bufferSize: 4096, leaveOpen: leaveOpen);
         _writer.NewLine = ResolveNewLine(_opts.NewLine);
     }
 
-    public RawFlatWriter(Stream stream, FixedLengthSchema schema, WriterOptions? options = null)
+    public RawFlatWriter(Stream stream, FixedLengthSchema schema, WriterOptions? options = null, bool leaveOpen = false)
     {
         _opts = options ?? WriterOptions.Default;
         _fixedSchema = schema;
-        _writer = new StreamWriter(stream, _opts.Encoding, bufferSize: 4096, leaveOpen: false);
+        _writer = new StreamWriter(stream, _opts.Encoding, bufferSize: 4096, leaveOpen: leaveOpen);
         _writer.NewLine = ResolveNewLine(_opts.NewLine);
 
         var nonIgnored = new List<FieldDescriptor>();
