@@ -20,7 +20,8 @@ public sealed class HierarchicalFlatReader : IDisposable
 
     public HierarchicalFlatReader(Stream stream, FileLayoutDefinition layout, LayoutOptions? options = null)
     {
-        _reader  = new StreamReader(stream, leaveOpen: false);
+        _reader  = new StreamReader(stream, System.Text.Encoding.UTF8,
+            detectEncodingFromByteOrderMarks: true, bufferSize: 4096, leaveOpen: false);
         _layout  = layout;
         _options = options ?? new LayoutOptions();
     }
