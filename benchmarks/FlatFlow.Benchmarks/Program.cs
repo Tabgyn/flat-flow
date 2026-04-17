@@ -2,7 +2,12 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using FlatFlow;
 
-BenchmarkRunner.Run<ReadBenchmarks>();
+var artifactsPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "artifacts"));
+var config = BenchmarkDotNet.Configs.ManualConfig
+    .Create(BenchmarkDotNet.Configs.DefaultConfig.Instance)
+    .WithArtifactsPath(artifactsPath);
+
+BenchmarkRunner.Run<ReadBenchmarks>(config);
 
 [MemoryDiagnoser]
 public class ReadBenchmarks
