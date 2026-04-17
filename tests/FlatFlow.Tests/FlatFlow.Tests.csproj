@@ -14,5 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\FlatFlow\FlatFlow.csproj" />
     <ProjectReference Include="..\..\src\FlatFlow.Attributes\FlatFlow.Attributes.csproj" />
+    <ProjectReference Include="..\..\src\FlatFlow.Pipelines\FlatFlow.Pipelines.csproj" />
   </ItemGroup>
 </Project>

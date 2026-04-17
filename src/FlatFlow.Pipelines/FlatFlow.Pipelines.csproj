@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- net8.0 only — System.IO.Pipelines is built-in -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlatFlow\FlatFlow.csproj" />
+    <ProjectReference Include="..\FlatFlow.Attributes\FlatFlow.Attributes.csproj" />
+  </ItemGroup>
+</Project>
