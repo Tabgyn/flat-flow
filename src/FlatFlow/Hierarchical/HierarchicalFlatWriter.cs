@@ -6,14 +6,19 @@ namespace FlatFlow.Hierarchical;
 public interface IHierarchicalWriter
 {
     void Write<T>(T record) where T : new();
+    /// <summary>Marks the start of a group section. Groups are implicit in write order — this call is for API symmetry.</summary>
     void BeginGroup();
+    /// <summary>Marks the end of a group section. Groups are implicit in write order — this call is for API symmetry.</summary>
     void EndGroup();
 }
 
+/// <summary>
+/// Writes multi-record-type flat files via a callback API.
+/// The caller retains ownership of the stream; <see cref="Dispose"/> does not close it.
+/// </summary>
 public sealed class HierarchicalFlatWriter : IDisposable
 {
     private readonly Stream _stream;
-    private readonly FileLayoutDefinition _layout;
     private readonly WriterOptions _writerOptions;
     private bool _disposed;
 
@@ -21,8 +26,8 @@ public sealed class HierarchicalFlatWriter : IDisposable
         WriterOptions? writerOptions = null)
     {
         _stream        = stream;
-        _layout        = layout;
         _writerOptions = writerOptions ?? WriterOptions.Default;
+        _ = layout; // reserved for future write-order / cardinality validation
     }
 
     public void Write(Action<IHierarchicalWriter> callback)
@@ -60,6 +65,7 @@ public sealed class HierarchicalFlatWriter : IDisposable
                 ? new RawFlatWriter(_stream, ds, _opts, leaveOpen: true)
                 : new RawFlatWriter(_stream, (FixedLengthSchema)schema, _opts, leaveOpen: true);
             rawWriter.WriteRecord(fields);
+            rawWriter.Flush(); // explicit flush before StreamWriter is disposed
         }
 
         public void BeginGroup() { }
