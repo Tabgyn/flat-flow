@@ -14,6 +14,7 @@ public sealed class PipelineFlatWriter<T> : IDisposable where T : new()
     private readonly WriterOptions _opts;
     private readonly Encoding _encoding;
     private readonly byte[] _newLineBytes;
+    private readonly FieldDescriptor[]? _fixedFields;
     private bool _disposed;
 
     public PipelineFlatWriter(PipeWriter pipe, DelimitedSchema schema,
@@ -36,6 +37,7 @@ public sealed class PipelineFlatWriter<T> : IDisposable where T : new()
         _encoding     = _opts.Encoding;
         _newLineBytes = _encoding.GetBytes(ResolveNewLine(_opts.NewLine));
         _mapper       = ReflectionMapperBuilder.Build<T>(schema);
+        _fixedFields  = schema.Fields.Where(f => !f.IsIgnored).ToArray();
     }
 
     public async ValueTask WriteAsync(IEnumerable<T> items,
@@ -50,8 +52,12 @@ public sealed class PipelineFlatWriter<T> : IDisposable where T : new()
         await _pipe.FlushAsync(cancellationToken);
     }
 
-    public ValueTask FlushAsync(System.Threading.CancellationToken cancellationToken = default) =>
-        new(_pipe.FlushAsync(cancellationToken).AsTask());
+    public ValueTask<System.IO.Pipelines.FlushResult> FlushAsync(
+        System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(PipelineFlatWriter<T>));
+        return _pipe.FlushAsync(cancellationToken);
+    }
 
     private void WriteRecord(T item)
     {
@@ -96,10 +102,9 @@ public sealed class PipelineFlatWriter<T> : IDisposable where T : new()
 
     private void WriteFixed(string[] fields, FixedLengthSchema schema)
     {
-        var nonIgnored = schema.Fields.Where(f => !f.IsIgnored).ToArray();
-        for (int i = 0; i < nonIgnored.Length; i++)
+        for (int i = 0; i < _fixedFields!.Length; i++)
         {
-            var fieldDesc = nonIgnored[i];
+            var fieldDesc = _fixedFields[i];
             var value = fields[i].AsSpan();
 
             if (value.Length > fieldDesc.Width)
