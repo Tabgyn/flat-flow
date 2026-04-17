@@ -1,4 +1,5 @@
 using System.Text;
+using FlatFlow;
 using FlatFlow.Attributes;
 using FlatFlow.Hierarchical;
 
@@ -165,5 +166,47 @@ public class HierarchicalFlatReaderTests
         await foreach (var entry in reader.ReadFlattenedAsync())
             entries.Add(entry);
         Assert.Equal(2, entries.Count);
+    }
+
+    [Fact]
+    public void RoundTrip_WriteAndReadBack()
+    {
+        var layout = SimpleLayout();
+        var stream = new MemoryStream();
+
+        using (var writer = new HierarchicalFlatWriter(stream, layout,
+            writerOptions: new WriterOptions { NewLine = NewLineStyle.Lf }))
+        {
+            writer.Write(w =>
+            {
+                w.Write(new FileHeader { TypeCode = "H", Code = "header" });
+                w.Write(new Detail { TypeCode = "D", Amount = 42 });
+                w.Write(new FileTrailer { TypeCode = "T", Code = "trailer" });
+            });
+        }
+
+        stream.Position = 0;
+        using var reader = new HierarchicalFlatReader(stream, layout);
+        var result = reader.Read();
+
+        Assert.False(result.HasErrors);
+        Assert.Equal("header", result.Get<FileHeader>()!.Code);
+        Assert.Equal("trailer", result.Get<FileTrailer>()!.Code);
+    }
+
+    [Fact]
+    public void AuditMode_ReturnsAllErrorsWithLineNumbers()
+    {
+        // File has an unknown record and a bad conversion on Detail
+        var content = "H,header\nX,unknown\nD,not-a-number\nT,trailer\n";
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout(), LayoutOptions.AuditMode);
+        var result = reader.Read();
+
+        Assert.True(result.HasErrors);
+        Assert.Contains(result.Errors, e => e.Category == ErrorCategory.UnknownRecord);
+        Assert.Contains(result.Errors, e => e.Category == ErrorCategory.Conversion);
+        // Errors ordered by line number
+        var lineNums = result.Errors.Select(e => e.LineNumber).ToList();
+        Assert.Equal(lineNums, lineNums.OrderBy(n => n).ToList());
     }
 }

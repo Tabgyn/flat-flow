@@ -71,7 +71,28 @@ public sealed class HierarchicalFlatReader : IDisposable
                     }
 
                     // Dispatch to group
-                    object record = MapRecord(node, rawLine);
+                    object record;
+                    try
+                    {
+                        record = MapRecord(node, rawLine);
+                    }
+                    catch (Exception ex)
+                    {
+                        var err = new FlatFlowError(
+                            lineNumber: lineNumber,
+                            category:   ErrorCategory.Conversion,
+                            message:    ex.Message,
+                            rawLine:    rawLine,
+                            innerException: ex);
+                        var action = _options.OnRecordError?.Invoke(err) ?? ErrorAction.Throw;
+                        if (action == ErrorAction.Throw) throw new FlatFlowException(err);
+                        if (action == ErrorAction.Collect)
+                        {
+                            result.AddError(err);
+                            currentGroup?.AddError(err);
+                        }
+                        break;
+                    }
                     DispatchToGroupResult(node, record, currentGroup!);
                 }
                 else
@@ -83,7 +104,24 @@ public sealed class HierarchicalFlatReader : IDisposable
                         currentGroup = null;
                     }
 
-                    object record = MapRecord(node, rawLine);
+                    object record;
+                    try
+                    {
+                        record = MapRecord(node, rawLine);
+                    }
+                    catch (Exception ex)
+                    {
+                        var err = new FlatFlowError(
+                            lineNumber: lineNumber,
+                            category:   ErrorCategory.Conversion,
+                            message:    ex.Message,
+                            rawLine:    rawLine,
+                            innerException: ex);
+                        var action = _options.OnRecordError?.Invoke(err) ?? ErrorAction.Throw;
+                        if (action == ErrorAction.Throw) throw new FlatFlowException(err);
+                        if (action == ErrorAction.Collect) result.AddError(err);
+                        break;
+                    }
                     DispatchToFileResult(node, record, result);
                 }
 
