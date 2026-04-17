@@ -136,4 +136,32 @@ public class HierarchicalFlatReaderTests
         var result = reader.Read();
         Assert.False(result.HasErrors);
     }
+
+    [Fact]
+    public void ReadFlattened_YieldsEntriesInOrder()
+    {
+        var content = "H,header\nD,10\nD,20\nT,trailer\n";
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout());
+        var entries = reader.ReadFlattened().ToList();
+
+        Assert.Equal(4, entries.Count);
+        Assert.IsType<FlatEntry<FileHeader>>(entries[0]);
+        Assert.IsType<FlatEntry<Detail>>(entries[1]);
+        Assert.IsType<FlatEntry<Detail>>(entries[2]);
+        Assert.IsType<FlatEntry<FileTrailer>>(entries[3]);
+
+        Assert.Equal(10, ((FlatEntry<Detail>)entries[1]).Record.Amount);
+        Assert.Equal(20, ((FlatEntry<Detail>)entries[2]).Record.Amount);
+    }
+
+    [Fact]
+    public async Task ReadFlattenedAsync_YieldsEntries()
+    {
+        var content = "H,header\nD,10\n";
+        using var reader = new HierarchicalFlatReader(Lines(content), SimpleLayout());
+        var entries = new List<FlatEntry>();
+        await foreach (var entry in reader.ReadFlattenedAsync())
+            entries.Add(entry);
+        Assert.Equal(2, entries.Count);
+    }
 }

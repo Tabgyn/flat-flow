@@ -1,5 +1,9 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace FlatFlow.Hierarchical;
 
@@ -260,6 +264,76 @@ public sealed class HierarchicalFlatReader : IDisposable
             .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)!
             .MakeGenericMethod(recordType);
         method.Invoke(group, new[] { record });
+    }
+
+    // -------------------------------------------------------------------------
+    // Streaming / flattened reads
+    // -------------------------------------------------------------------------
+
+    /// <summary>
+    /// Streaming read — yields one <see cref="FlatEntry"/> per identified record.
+    /// </summary>
+    public IEnumerable<FlatEntry> ReadFlattened()
+    {
+        var allNodes = CollectAllRecordNodes(_layout.Nodes);
+        long lineNum = 0;
+
+        string? line;
+        while ((line = _reader.ReadLine()) is not null)
+        {
+            lineNum++;
+            if (string.IsNullOrWhiteSpace(line)) continue;
+
+            bool identified = false;
+            foreach (var (node, _) in allNodes)
+            {
+                if (!IdentifyNode(node, line)) continue;
+                identified = true;
+
+                object? record = null;
+                try { record = MapRecord(node, line); }
+                catch (Exception ex)
+                {
+                    var error = new FlatFlowError(
+                        lineNumber: lineNum,
+                        category: ErrorCategory.Conversion,
+                        message: ex.Message,
+                        rawLine: line,
+                        innerException: ex);
+                    var action = _options.OnRecordError?.Invoke(error) ?? ErrorAction.Throw;
+                    if (action == ErrorAction.Throw) throw new FlatFlowException(error);
+                    break;
+                }
+
+                if (record is not null)
+                    yield return CreateEntry(node, record, lineNum);
+                break;
+            }
+
+            if (!identified)
+            {
+                var dummyResult = new FileResult();
+                HandleUnknownRecord(line, lineNum, dummyResult);
+            }
+        }
+    }
+
+    private static FlatEntry CreateEntry(object node, object record, long lineNum)
+    {
+        var typeArg   = node.GetType().GetGenericArguments()[0];
+        var entryType = typeof(FlatEntry<>).MakeGenericType(typeArg);
+        return (FlatEntry)Activator.CreateInstance(entryType, record, lineNum)!;
+    }
+
+    public async IAsyncEnumerable<FlatEntry> ReadFlattenedAsync(
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        foreach (var entry in ReadFlattened())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return entry;
+            await Task.Yield();
+        }
     }
 
     // -------------------------------------------------------------------------
