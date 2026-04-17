@@ -32,7 +32,11 @@ public class ReadBenchmarks
             new CsvHelper.Configuration.CsvConfiguration(System.Globalization.CultureInfo.InvariantCulture)
             { HasHeaderRecord = false });
         int count = 0;
-        while (csvReader.Read()) count++;
+        while (csvReader.Read())
+        {
+            _ = csvReader.GetRecord<Order>();
+            count++;
+        }
         return count;
     }
 
