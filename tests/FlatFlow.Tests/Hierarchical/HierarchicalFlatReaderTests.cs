@@ -207,6 +207,6 @@ public class HierarchicalFlatReaderTests
         Assert.Contains(result.Errors, e => e.Category == ErrorCategory.Conversion);
         // Errors ordered by line number
         var lineNums = result.Errors.Select(e => e.LineNumber).ToList();
-        Assert.Equal(lineNums, lineNums.OrderBy(n => n).ToList());
+        Assert.Equal(lineNums.OrderBy(n => n).ToList(), lineNums);
     }
 }

@@ -90,7 +90,10 @@ public sealed class HierarchicalFlatReader : IDisposable
                         {
                             result.AddError(err);
                             currentGroup?.AddError(err);
+                            // currentGroup stays open; it will be closed at the next boundary or
+                            // file-level record. FinalizeErrors deduplicates any overlap.
                         }
+                        // Skip: matched=true prevents HandleUnknownRecord from firing.
                         break;
                     }
                     DispatchToGroupResult(node, record, currentGroup!);
