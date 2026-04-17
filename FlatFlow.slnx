@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/FlatFlow.Benchmarks/FlatFlow.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/FlatFlow.Attributes/FlatFlow.Attributes.csproj" />
     <Project Path="src/FlatFlow.Pipelines/FlatFlow.Pipelines.csproj" />
