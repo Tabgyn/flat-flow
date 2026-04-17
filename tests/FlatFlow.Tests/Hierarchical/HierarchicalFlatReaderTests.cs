@@ -152,6 +152,8 @@ public class HierarchicalFlatReaderTests
 
         Assert.Equal(10, ((FlatEntry<Detail>)entries[1]).Record.Amount);
         Assert.Equal(20, ((FlatEntry<Detail>)entries[2]).Record.Amount);
+        Assert.Equal(1L, entries[0].LineNumber);
+        Assert.Equal(2L, entries[1].LineNumber);
     }
 
     [Fact]

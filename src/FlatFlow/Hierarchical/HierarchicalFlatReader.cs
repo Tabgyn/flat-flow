@@ -273,6 +273,11 @@ public sealed class HierarchicalFlatReader : IDisposable
     /// <summary>
     /// Streaming read — yields one <see cref="FlatEntry"/> per identified record.
     /// </summary>
+    /// <remarks>
+    /// Error semantics in streaming mode: <see cref="ErrorAction.Throw"/> throws immediately;
+    /// <see cref="ErrorAction.Collect"/> and <see cref="ErrorAction.Skip"/> both skip the line
+    /// silently, since there is no <see cref="FileResult"/> to accumulate errors into.
+    /// </remarks>
     public IEnumerable<FlatEntry> ReadFlattened()
     {
         var allNodes = CollectAllRecordNodes(_layout.Nodes);
@@ -290,30 +295,35 @@ public sealed class HierarchicalFlatReader : IDisposable
                 if (!IdentifyNode(node, line)) continue;
                 identified = true;
 
-                object? record = null;
+                object record;
                 try { record = MapRecord(node, line); }
                 catch (Exception ex)
                 {
                     var error = new FlatFlowError(
                         lineNumber: lineNum,
-                        category: ErrorCategory.Conversion,
-                        message: ex.Message,
-                        rawLine: line,
+                        category:   ErrorCategory.Conversion,
+                        message:    ex.Message,
+                        rawLine:    line,
                         innerException: ex);
                     var action = _options.OnRecordError?.Invoke(error) ?? ErrorAction.Throw;
                     if (action == ErrorAction.Throw) throw new FlatFlowException(error);
-                    break;
+                    break; // Collect/Skip: silently skip this line
                 }
 
-                if (record is not null)
-                    yield return CreateEntry(node, record, lineNum);
+                yield return CreateEntry(node, record, lineNum);
                 break;
             }
 
             if (!identified)
             {
-                var dummyResult = new FileResult();
-                HandleUnknownRecord(line, lineNum, dummyResult);
+                var error = new FlatFlowError(
+                    lineNumber: lineNum,
+                    category:   ErrorCategory.UnknownRecord,
+                    message:    $"Line {lineNum} matched no record type in the layout.",
+                    rawLine:    line);
+                var action = _options.OnUnknownRecord?.Invoke(error) ?? ErrorAction.Throw;
+                if (action == ErrorAction.Throw) throw new FlatFlowException(error);
+                // Collect/Skip: silently skip
             }
         }
     }
@@ -325,6 +335,10 @@ public sealed class HierarchicalFlatReader : IDisposable
         return (FlatEntry)Activator.CreateInstance(entryType, record, lineNum)!;
     }
 
+    /// <remarks>
+    /// The underlying I/O is synchronous. <see cref="Task.Yield"/> yields the thread between
+    /// entries for cooperative cancellation, but does not perform async stream reads.
+    /// </remarks>
     public async IAsyncEnumerable<FlatEntry> ReadFlattenedAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
