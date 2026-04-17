@@ -47,6 +47,8 @@ public sealed class PipelineFlatReader<T> : IDisposable where T : new()
         [System.Runtime.CompilerServices.EnumeratorCancellation]
         System.Threading.CancellationToken cancellationToken = default)
     {
+        if (_disposed) throw new ObjectDisposedException(nameof(PipelineFlatReader<T>));
+
         bool headerSkipped = false;
         long lineNumber    = 0;
         char[] charBuf = ArrayPool<char>.Shared.Rent(4096);
@@ -101,6 +103,8 @@ public sealed class PipelineFlatReader<T> : IDisposable where T : new()
         [System.Runtime.CompilerServices.EnumeratorCancellation]
         System.Threading.CancellationToken cancellationToken = default)
     {
+        if (_disposed) throw new ObjectDisposedException(nameof(PipelineFlatReader<T>));
+
         if (_opts.OnError is not null)
             throw new InvalidOperationException(
                 "ReadResultsAsync() cannot be used together with ReaderOptions.OnError.");
@@ -123,6 +127,11 @@ public sealed class PipelineFlatReader<T> : IDisposable where T : new()
                     if (charCount == 0) continue;
 
                     var span = charBuf.AsSpan(0, charCount);
+
+                    if (_commentPrefix is not null &&
+                        span.StartsWith(_commentPrefix.AsSpan(), StringComparison.Ordinal))
+                        continue;
+
                     if (!headerSkipped && _hasHeader) { headerSkipped = true; continue; }
 
                     T? mapped = TryTokenizeAndMap(span, lineNumber, out var error);
@@ -212,5 +221,6 @@ public sealed class PipelineFlatReader<T> : IDisposable where T : new()
     {
         if (_disposed) return;
         _disposed = true;
+        _pipe.Complete();
     }
 }
