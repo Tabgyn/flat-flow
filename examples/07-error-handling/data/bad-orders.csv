@@ -1,0 +1,5 @@
+Id,ProductName,Quantity,UnitPrice
+1,Widget A,10,2.50
+2,Gadget B,NOT_A_NUMBER,15.99
+3,Bad Row
+5,Gadget B,2,15.99
