@@ -72,7 +72,7 @@ examples/
 
 ## Per-Project Conventions
 
-- **Target framework:** `net9.0` for all projects except `09-pipelines` which targets `net8.0` (matches `FlatFlow.Pipelines` TFM requirement)
+- **Target framework:** `net10.0` for all projects including `09-pipelines` (`FlatFlow.Pipelines` targets `net8.0`+ so `net10.0` is compatible)
 - **References:** `ProjectReference` to the relevant `src/` projects — no NuGet packages, examples live in the same repo
 - **Entry point:** Top-level statements in `Program.cs` — no boilerplate class/namespace
 - **Header comment:** Short comment block at the top of each `Program.cs` describing what the example demonstrates
