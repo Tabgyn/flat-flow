@@ -2,6 +2,19 @@
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/FlatFlow.Benchmarks/FlatFlow.Benchmarks.csproj" />
   </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/01-delimited-read/FlatFlow.Examples.DelimitedRead.csproj" />
+    <Project Path="examples/02-delimited-write/FlatFlow.Examples.DelimitedWrite.csproj" />
+    <Project Path="examples/03-fixed-length-read/FlatFlow.Examples.FixedLengthRead.csproj" />
+    <Project Path="examples/04-fixed-length-write/FlatFlow.Examples.FixedLengthWrite.csproj" />
+    <Project Path="examples/05-fluent-schema/FlatFlow.Examples.FluentSchema.csproj" />
+    <Project Path="examples/06-raw-reader/FlatFlow.Examples.RawReader.csproj" />
+    <Project Path="examples/07-error-handling/FlatFlow.Examples.ErrorHandling.csproj" />
+    <Project Path="examples/08-source-generated/FlatFlow.Examples.SourceGenerated.csproj" />
+    <Project Path="examples/09-pipelines/FlatFlow.Examples.Pipelines.csproj" />
+    <Project Path="examples/10-hierarchical/FlatFlow.Examples.Hierarchical.csproj" />
+    <Project Path="examples/11-cnab240/FlatFlow.Examples.Cnab240.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/FlatFlow.Attributes/FlatFlow.Attributes.csproj" />
     <Project Path="src/FlatFlow.Pipelines/FlatFlow.Pipelines.csproj" />
