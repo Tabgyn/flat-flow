@@ -30,7 +30,19 @@ public class ReadBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public int CsvHelper_Read()
+    public int CsvHelper_Raw_Read()
+    {
+        using var reader    = new System.IO.StreamReader(new System.IO.MemoryStream(_csvBytes));
+        using var csvReader = new CsvHelper.CsvReader(reader,
+            new CsvHelper.Configuration.CsvConfiguration(System.Globalization.CultureInfo.InvariantCulture)
+            { HasHeaderRecord = false });
+        int count = 0;
+        while (csvReader.Read()) count++;
+        return count;
+    }
+
+    [Benchmark]
+    public int CsvHelper_Typed_Read()
     {
         using var reader    = new System.IO.StreamReader(new System.IO.MemoryStream(_csvBytes));
         using var csvReader = new CsvHelper.CsvReader(reader,

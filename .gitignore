@@ -1,6 +1,8 @@
 .worktrees/
 .claude/settings.*.json
 
+/benchmarks/artifacts/
+
 # Build outputs
 bin/
 obj/
