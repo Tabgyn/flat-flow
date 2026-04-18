@@ -1,0 +1,3 @@
+00001Widget purchase                9.9920250101
+00002Monthly subscription          49.9920250115
+00003Annual plan                  299.9920250201
