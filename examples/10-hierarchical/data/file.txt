@@ -1,0 +1,9 @@
+H,PAYROLL,2026-01-15,ACME Corp
+B,001,January Payroll
+D,1001,Alice Smith,5000.00
+D,1002,Bob Jones,4500.00
+E,001,2
+B,002,Bonus Run
+D,1003,Carol White,1500.00
+E,002,1
+T,2,3
