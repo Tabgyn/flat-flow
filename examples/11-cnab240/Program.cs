@@ -36,8 +36,9 @@ using (var hw = new HierarchicalFlatWriter(ms, BuildLayout(), new WriterOptions 
 Console.WriteLine($"Written {ms.Length} bytes ({ms.Length / 241} records × 241 bytes each including LF).");
 Console.WriteLine();
 
-// Save sample.rem for reference
-File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "data/sample.rem"), ms.ToArray());
+// Save sample.rem for reference (write to project data/ dir, not the bin output dir)
+var projectDataDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../data"));
+File.WriteAllBytes(Path.Combine(projectDataDir, "sample.rem"), ms.ToArray());
 Console.WriteLine("Saved to data/sample.rem.");
 Console.WriteLine();
 
