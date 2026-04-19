@@ -1,8 +1,38 @@
 # FlatFlow
 
-> **Pre-release** — API is stabilizing, not yet published to NuGet.
-
 A .NET library for reading and writing fixed-length and delimited flat files. FlatFlow combines span-based zero-allocation parsing with source-generated, AOT-safe mappers and exposes three independently usable layers — so you tap exactly as much of the stack as you need.
+
+---
+
+## Installation
+
+Install the packages you need via the .NET CLI or NuGet Package Manager.
+
+**Core runtime** (required):
+
+```sh
+dotnet add package FlatFlow
+```
+
+**Attribute definitions** (if you want to reference attributes in a separate project):
+
+```sh
+dotnet add package FlatFlow.Attributes
+```
+
+**Source generators** (compile-time mappers — no reflection, AOT-safe):
+
+```sh
+dotnet add package FlatFlow.SourceGenerators
+```
+
+**Pipelines** (high-throughput `System.IO.Pipelines` support, .NET 8+ only):
+
+```sh
+dotnet add package FlatFlow.Pipelines
+```
+
+Most projects only need `FlatFlow`. Add `FlatFlow.SourceGenerators` to opt into compile-time code generation, and `FlatFlow.Pipelines` for server-side high-throughput scenarios.
 
 ---
 
