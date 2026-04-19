@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- net8.0 only — System.IO.Pipelines is built-in -->
+    <Description>High-throughput pipeline extensions for FlatFlow — integrates System.IO.Pipelines for low-allocation streaming of flat files on .NET 8+.</Description>
   </PropertyGroup>
 
   <ItemGroup>

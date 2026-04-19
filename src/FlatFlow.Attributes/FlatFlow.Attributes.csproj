@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <Description>Attributes for defining flat-file schemas in FlatFlow — used to annotate fields with layout metadata for delimited and fixed-length formats.</Description>
   </PropertyGroup>
 
 </Project>

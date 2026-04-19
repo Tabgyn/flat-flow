@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsRoslynComponent>true</IsRoslynComponent>
+    <Description>Roslyn source generator for FlatFlow — automatically generates flat-file reader/writer boilerplate from attribute-annotated classes at compile time.</Description>
   </PropertyGroup>
 
   <ItemGroup>
