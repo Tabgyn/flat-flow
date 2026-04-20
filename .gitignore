@@ -18,3 +18,5 @@ obj/
 # NuGet
 *.nupkg
 *.snupkg
+
+examples/11-cnab240/data/sample.rem
